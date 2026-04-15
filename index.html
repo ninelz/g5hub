@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G5 HUB | Аренда, Торговля & Рыбалка</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #05070a; 
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            --text: #f1f5f9;
+            --text-dim: #64748b;
+            --danger: #ff4d6a;
+            --success: #00ffaa;
+            --warning: #facc15;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 50px; overflow-x: hidden; }
+
+        .nav-tabs {
+            display: flex; justify-content: center; gap: 10px; padding: 20px;
+            position: sticky; top: 0; z-index: 100; background: rgba(5, 7, 10, 0.8); backdrop-filter: blur(10px);
+        }
+        .tab-btn {
+            padding: 12px 24px; border-radius: 12px; border: 1px solid var(--glass-border);
+            background: var(--glass); color: var(--text-dim); cursor: pointer; font-weight: 700; transition: 0.3s;
+        }
+        .tab-btn.active { background: #fff; color: #000; border-color: #fff; }
+
+        .page { display: none; padding: 20px; max-width: 1300px; margin: 0 auto; }
+        .page.active { display: grid; }
+
+        .container { grid-template-columns: 1fr 380px; gap: 30px; }
+        @media (max-width: 1000px) { .container { grid-template-columns: 1fr; } }
+
+        .glass-panel {
+            background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--glass-border);
+            border-radius: 24px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin-bottom: 20px;
+        }
+
+        h1 { font-size: 18px; font-weight: 800; letter-spacing: 1px; margin-bottom: 25px; color: #fff; text-transform: uppercase; }
+        h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 20px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 10px; color: var(--text-dim); margin-bottom: 8px; font-weight: 800; text-transform: uppercase; }
+        input {
+            width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border);
+            padding: 14px; border-radius: 12px; color: #fff; outline: none;
+        }
+
+        .days-row { display: flex; gap: 8px; margin-bottom: 20px; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 14px; }
+        .day-btn { flex: 1; border: none; background: transparent; color: var(--text-dim); padding: 10px; border-radius: 10px; cursor: pointer; font-size: 11px; font-weight: 700; }
+        .day-btn.active { background: #fff; color: #000; }
+
+        .btn-main {
+            width: 100%; padding: 15px; background: var(--accent); border: none; border-radius: 12px;
+            color: #fff; font-weight: 800; cursor: pointer; text-transform: uppercase; font-size: 12px;
+        }
+
+        .trade-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 20px 0; }
+        .t-stat-card { padding: 15px; border-radius: 15px; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); text-align: center; }
+        .t-stat-val { font-size: 20px; font-weight: 800; margin-top: 5px; }
+
+        .log-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .log-table th { text-align: left; font-size: 10px; color: var(--text-dim); padding: 12px; border-bottom: 1px solid var(--glass-border); }
+        .log-table td { padding: 14px 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.02); }
+
+        .btn-del-row { background: none; border: none; color: var(--text-dim); cursor: pointer; opacity: 0.4; transition: 0.2s; }
+        .btn-del-row:hover { opacity: 1; color: var(--danger); }
+
+        .car-card { background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 20px; padding: 20px; margin-bottom: 15px; }
+        .time-box { background: rgba(255, 77, 106, 0.1); border: 1px solid rgba(255, 77, 106, 0.2); padding: 12px; border-radius: 14px; margin: 12px 0; }
+
+        .btn-act { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--glass-border); background: var(--glass); color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; margin-right: 5px; }
+        .btn-act:hover:not(:disabled) { background: #fff; color: #000; }
+
+        #modalOverlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 1000;
+            align-items: center; justify-content: center;
+        }
+
+        .bg-blur { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .circle { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.1; }
+
+        .wear-bar-bg { width: 100%; height: 6px; background: rgba(0,0,0,0.3); border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .wear-bar-fill { height: 100%; background: var(--success); transition: 0.5s; }
+
+        #fish-page input { padding: 10px; border-radius: 10px; font-size: 13px; margin-top: 5px; }
+
+        .btn-action { 
+            width: 100%; margin-top: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--glass-border);
+            font-size: 10px; font-weight: 800; cursor: pointer; transition: 0.2s; text-transform: uppercase;
+        }
+        .btn-fix { background: rgba(0, 255, 170, 0.1); color: var(--success); }
+        .btn-fix:hover { background: var(--success); color: #000; }
+        .btn-buy { background: rgba(255, 77, 106, 0.1); color: var(--danger); }
+        .btn-buy:hover { background: var(--danger); color: #fff; }
+
+        .gear-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .gear-card { background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 18px; padding: 15px; }
+
+        /* Стили для новых вертикальных статов в сайдбаре рыбалки */
+        .fish-sidebar-stats { display: flex; flex-direction: column; gap: 10px; margin-top: 25px; border-top: 1px solid var(--glass-border); padding-top: 25px; }
+        .fish-sidebar-card { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-radius: 15px; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); }
+        .fish-sidebar-label { font-size: 9px; color: var(--text-dim); font-weight: 800; text-transform: uppercase; }
+        .fish-sidebar-val { font-size: 16px; font-weight: 800; }
+
+        .log-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--glass-border); font-size: 11px; }
+    </style>
+</head>
+<body>
+
+<div class="bg-blur">
+    <div class="circle" style="width: 500px; height: 500px; background: #10b981; top: -10%; right: -5%;"></div>
+    <div class="circle" style="width: 400px; height: 400px; background: #3b82f6; bottom: -5%; left: -5%;"></div>
+</div>
+
+<div id="modalOverlay">
+    <div class="glass-panel" style="width: 400px; padding: 30px;">
+        <h2 id="mTitle">ПРОДАЖА</h2>
+        <div class="input-grid">
+            <div class="input-group"><label>Кол-во (шт)</label><input type="number" id="mQty"></div>
+            <div class="input-group"><label>Цена продажи за 1шт</label><input type="number" id="mPrice"></div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn-main" onclick="confirmTradeSell()">Подтвердить</button>
+            <button class="btn-main" style="background: var(--glass); border: 1px solid var(--glass-border);" onclick="closeTradeModal()">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<nav class="nav-tabs">
+    <button class="tab-btn active" id="tab-f" onclick="showPage('fleet-page')">Аренда авто</button>
+    <button class="tab-btn" id="tab-t" onclick="showPage('trade-page')">Калькулятор перекупа</button>
+    <button class="tab-btn" id="tab-fish" onclick="showPage('fish-page')">Рыбалка</button>
+</nav>
+
+<div id="fleet-page" class="page active container">
+    <div class="main-content">
+        <div class="glass-panel">
+            <h2>Добавить машину</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>Название</label><input type="text" id="cName" placeholder="Phantom..."></div>
+                <div class="input-group"><label>Цена за час</label><input type="number" id="cPrice" placeholder="$"></div>
+            </div>
+            <div class="days-row">
+                <button class="day-btn" id="d1" onclick="setRentDays(1)">1D</button>
+                <button class="day-btn" id="d2" onclick="setRentDays(2)">2D</button>
+                <button class="day-btn" id="d3" onclick="setRentDays(3)">3D</button>
+                <button class="day-btn" id="d5" onclick="setRentDays(5)">5D</button>
+                <button class="day-btn" id="d7" onclick="setRentDays(7)">7D</button>
+            </div>
+            <button class="btn-main" onclick="addNewCar()">Добавить в список</button>
+            <div id="vipToggle" onclick="toggleVip()" style="margin-top:15px; text-align:center; font-size:10px; cursor:pointer; font-weight:800; color:#3b82f6; letter-spacing: 1px;">СТАТУС: ОБЫЧНЫЙ</div>
+        </div>
+
+        <div class="trade-stats">
+            <div class="t-stat-card"><div style="font-size:9px;color:var(--text-dim)">ЧИСТАЯ ПРИБЫЛЬ</div><div class="t-stat-val" id="fNet" style="color:var(--success)">$0</div></div>
+            <div class="t-stat-card"><div style="font-size:9px;color:var(--text-dim)">ВСЕГО СДЕЛОК</div><div class="t-stat-val" id="fCount">0</div></div>
+        </div>
+
+        <div class="glass-panel">
+            <h2>История аренды <button onclick="clearLogs('fleetLogs')" class="btn-del-row" style="font-size:9px;">ОЧИСТИТЬ ВСЁ</button></h2>
+            <div id="fleetLogsContainer"></div>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+        <div class="glass-panel">
+            <h2>Автопарк</h2>
+            <div id="fleetContainer"></div>
+        </div>
+    </div>
+</div>
+
+<div id="trade-page" class="page container">
+    <div class="main-content">
+        <div class="glass-panel">
+            <h2>Добавить предмет</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>Название</label><input type="text" id="tName"></div>
+                <div class="input-group"><label>Кол-во (шт)</label><input type="number" id="tQty" value="1"></div>
+            </div>
+            <div class="input-group" style="margin-bottom:20px;"><label>Цена покупки за 1шт</label><input type="number" id="tBuyPrice"></div>
+            <button class="btn-main" onclick="addTradeItem()">Добавить</button>
+        </div>
+
+        <div class="trade-stats" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="t-stat-card"><div style="font-size:9px;color:var(--text-dim)">ЧИСТЫЙ ДОХОД</div><div class="t-stat-val" id="tNet" style="color:var(--success)">+$0</div></div>
+            <div class="t-stat-card"><div style="font-size:9px;color:var(--text-dim)">ROI (%)</div><div class="t-stat-val" id="tRoi">0%</div></div>
+            <div class="t-stat-card"><div style="font-size:9px;color:var(--text-dim)">ОБОРОТ</div><div class="t-stat-val" id="tTurn">$0</div></div>
+        </div>
+
+        <div class="glass-panel">
+            <h2>Логи продаж</h2>
+            <table class="log-table">
+                <thead><tr><th>Дата</th><th>Описание</th><th>Сумма</th><th></th></tr></thead>
+                <tbody id="tradeLogsContainer"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="glass-panel">
+            <h2>В наличии</h2>
+            <div id="tradeInventoryContainer"></div>
+        </div>
+    </div>
+</div>
+
+<div id="fish-page" class="page container">
+    <div class="main-content">
+        <div class="glass-panel">
+            <h1>🎣 PRECISION TRACKER</h1>
+            
+            <h2>Снасти</h2>
+            <div class="gear-grid" id="gearGrid"></div>
+
+            <div class="glass-panel" style="background: rgba(139, 92, 246, 0.05); border-color: rgba(139, 92, 246, 0.2); margin-bottom: 0;">
+                <label style="font-size: 10px; font-weight: 800; color: var(--text-dim); display: block;">ПРОДАЖА РЫБЫ ($)</label>
+                <input type="number" id="fSell" placeholder="Введите сумму продажи">
+                <button class="btn-main" style="margin-top: 15px;" onclick="addSale()">Записать продажу</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="glass-panel">
+            <h2>Цены за 100%</h2>
+            <div id="priceSettings"></div>
+            
+            <div class="fish-sidebar-stats">
+                <div class="fish-sidebar-card"><span class="fish-sidebar-label">Выручка</span><span class="fish-sidebar-val" id="fish_tSales">$0</span></div>
+                <div class="fish-sidebar-card"><span class="fish-sidebar-label">Затраты</span><span class="fish-sidebar-val" id="fish_tCosts" style="color:var(--danger)">$0</span></div>
+                <div class="fish-sidebar-card" style="border-color: var(--warning);"><span class="fish-sidebar-label">Износ</span><span class="fish-sidebar-val" id="fish_tAmort" style="color:var(--warning)">$0</span></div>
+                <div class="fish-sidebar-card" style="background: rgba(0, 255, 170, 0.05); border-color: var(--success);"><span class="fish-sidebar-label">Чистая</span><span class="fish-sidebar-val" id="fish_tNet" style="color:var(--success)">$0</span></div>
+            </div>
+
+            <button class="btn-action btn-buy" style="margin-top: 25px; background: none; border-color: transparent; opacity: 0.5;" onclick="resetAll()">СБРОСИТЬ ВСЁ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =========================================================
+    // БЛОК 1: АРЕНДА И ПЕРЕКУП (G5 HUB)
+    // =========================================================
+    let g5 = JSON.parse(localStorage.getItem('g5_hub_v11')) || {
+        fleet: [], fleetLogs: [], trade: [], tradeLogs: [], days: 1, isVip: false
+    };
+
+    let tradeActiveIndex = null;
+
+    function save() { localStorage.setItem('g5_hub_v11', JSON.stringify(g5)); render(); }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'fleet-page') document.getElementById('tab-f').classList.add('active');
+        else if(id === 'trade-page') document.getElementById('tab-t').classList.add('active');
+        else if(id === 'fish-page') document.getElementById('tab-fish').classList.add('active');
+    }
+
+    function setRentDays(n) { g5.days = n; save(); }
+    function toggleVip() { g5.isVip = !g5.isVip; save(); }
+
+    function addNewCar() {
+        const n = document.getElementById('cName').value, p = document.getElementById('cPrice').value;
+        if(!n || !p) return;
+        g5.fleet.push({ name: n.toUpperCase(), price: Number(p), end: null });
+        document.getElementById('cName').value = ''; document.getElementById('cPrice').value = '';
+        save();
+    }
+
+    function startRent(i) {
+        const h = prompt("На сколько часов сдаем?");
+        if(!h || isNaN(h)) return;
+        const car = g5.fleet[i];
+        const gain = car.price * h;
+        const tax = g5.days * (g5.isVip ? 125 : 500);
+        car.end = Date.now() + (h * 3600000);
+        g5.fleetLogs.unshift({ t: `Доход: ${car.name}`, v: gain, d: new Date().toLocaleString().slice(0,16) });
+        g5.fleetLogs.unshift({ t: `Налог: ${car.name}`, v: -tax, d: new Date().toLocaleString().slice(0,16) });
+        save();
+    }
+
+    function resetCar(i) { g5.fleet[i].end = null; save(); }
+
+    function addTradeItem() {
+        const n = document.getElementById('tName').value, q = document.getElementById('tQty').value, p = document.getElementById('tBuyPrice').value;
+        if(!n || !q || !p) return;
+        g5.trade.push({ name: n, buy: Number(p), qty: parseInt(q) });
+        document.getElementById('tName').value = ''; document.getElementById('tQty').value = '1'; document.getElementById('tBuyPrice').value = '';
+        save();
+    }
+
+    function openTradeModal(i) {
+        tradeActiveIndex = i;
+        const item = g5.trade[i];
+        document.getElementById('mTitle').innerText = `ПРОДАЖА: ${item.name.toUpperCase()}`;
+        document.getElementById('mQty').value = item.qty;
+        document.getElementById('mPrice').value = '';
+        document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function closeTradeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
+
+    function confirmTradeSell() {
+        const q = parseInt(document.getElementById('mQty').value);
+        const p = parseFloat(document.getElementById('mPrice').value);
+        if(!q || !p || q > g5.trade[tradeActiveIndex].qty || q <= 0) return alert('Ошибка ввода');
+        
+        const item = g5.trade[tradeActiveIndex];
+        const profit = (p - item.buy) * q;
+        const total = p * q;
+
+        g5.tradeLogs.unshift({
+            date: new Date().toLocaleString().slice(0,11),
+            desc: `${item.name} x${q} (по ${p}$)`,
+            val: profit, turn: total, cost: item.buy * q
+        });
+
+        item.qty -= q;
+        if(item.qty <= 0) g5.trade.splice(tradeActiveIndex, 1);
+        closeTradeModal(); save();
+    }
+
+    function removeRow(type, i) { if(confirm('Удалить?')) { g5[type].splice(i, 1); save(); } }
+    function clearLogs(type) { if(confirm('Очистить историю?')) { g5[type] = []; save(); } }
+
+    function render() {
+        // Рендер Аренды
+        document.getElementById('vipToggle').innerText = g5.isVip ? 'СТАТУС: VIP' : 'СТАТУС: ОБЫЧНЫЙ';
+        document.getElementById('vipToggle').style.color = g5.isVip ? 'var(--success)' : '#3b82f6';
+        document.querySelectorAll('.day-btn').forEach(b => b.classList.toggle('active', parseInt(b.innerText) === g5.days));
+
+        const fc = document.getElementById('fleetContainer'); fc.innerHTML = '';
+        g5.fleet.forEach((c, i) => {
+            const left = c.end ? c.end - Date.now() : 0;
+            const busy = left > 0;
+            fc.innerHTML += `
+                <div class="car-card">
+                    <div style="display:flex; justify-content:space-between; align-items: flex-start;">
+                        <div>
+                            <div style="font-weight:800; font-size: 15px;">${c.name}</div>
+                            <div style="font-size:11px; color: var(--success); font-weight: 700; margin-top: 2px;">Аренда: $${c.price}/час</div>
+                        </div>
+                        <span style="font-size:9px; color:${busy?'var(--danger)':'var(--success)'}; font-weight:800; text-transform: uppercase;">${busy?'Занято':'Свободно'}</span>
+                    </div>
+                    ${busy ? `<div class="time-box"><div style="font-size:18px;font-weight:800;">${new Date(left).toISOString().substr(11, 8)}</div></div>` : '<div style="margin:15px 0; color:var(--text-dim); font-size:12px; letter-spacing: 0.5px;">Автомобиль готов к сдаче</div>'}
+                    <div style="display:flex; gap: 5px;">
+                        <button class="btn-act" style="flex: 2;" onclick="startRent(${i})" ${busy?'disabled':''}>Сдать</button>
+                        <button class="btn-act" style="flex: 1;" onclick="resetCar(${i})">Сброс</button>
+                        <button class="btn-act" onclick="removeRow('fleet', ${i})" style="color:var(--danger); border:none;">✕</button>
+                    </div>
+                </div>`;
+        });
+
+        let fNet = 0;
+        const flc = document.getElementById('fleetLogsContainer'); flc.innerHTML = '';
+        g5.fleetLogs.forEach((l, i) => {
+            fNet += l.v;
+            flc.innerHTML += `<div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid rgba(255,255,255,0.05); font-size:13px;"><span><span style="color:var(--text-dim)">${l.d}</span> | ${l.t}</span><span><span style="color:${l.v>0?'var(--success)':'var(--danger)'};font-weight:700;">${l.v>0?'+':''}${l.v}$</span> <button class="btn-del-row" onclick="removeRow('fleetLogs', ${i})">✕</button></span></div>`;
+        });
+        document.getElementById('fNet').innerText = `$${fNet.toLocaleString()}`;
+        document.getElementById('fCount').innerText = g5.fleetLogs.filter(l => l.v > 0).length;
+
+        const inv = document.getElementById('tradeInventoryContainer'); inv.innerHTML = '';
+        g5.trade.forEach((item, i) => {
+            inv.innerHTML += `<div class="glass-panel" style="margin-bottom:10px; padding:15px; border-radius:15px;">
+                <div style="display:flex; justify-content:space-between;"><b>${item.name}</b> <span style="color:var(--success)">x${item.qty}</span></div>
+                <div style="font-size:11px; color:var(--text-dim); margin:8px 0;">Закуп: $${item.buy}</div>
+                <button class="btn-act" style="width:100%" onclick="openTradeModal(${i})">Продать</button>
+            </div>`;
+        });
+
+        const tlc = document.getElementById('tradeLogsContainer'); tlc.innerHTML = '';
+        let tNet = 0, tTurn = 0, tInv = 0;
+        g5.tradeLogs.forEach((l, i) => {
+            tNet += l.val; tTurn += l.turn; tInv += l.cost;
+            tlc.innerHTML += `<tr><td style="color:var(--text-dim)">${l.date}</td><td>${l.desc}</td><td style="color:var(--success);font-weight:700;">+${l.val}$</td><td><button class="btn-del-row" onclick="removeRow('tradeLogs', ${i})">✕</button></td></tr>`;
+        });
+        document.getElementById('tNet').innerText = `$${tNet.toLocaleString()}`;
+        document.getElementById('tTurn').innerText = `$${tTurn.toLocaleString()}`;
+        document.getElementById('tRoi').innerText = tInv > 0 ? ((tNet / tInv) * 100).toFixed(1) + '%' : '0%';
+    }
+
+    // =========================================================
+    // БЛОК 2: РЫБАЛКА (PRECISION TRACKER)
+    // =========================================================
+    const GEAR_KEYS = ['rod', 'reel', 'line', 'bait'];
+    const GEAR_NAMES = { rod: 'Удочка', reel: 'Катушка', line: 'Леска', bait: 'Приманка' };
+
+    let state = JSON.parse(localStorage.getItem('g5_precision_v5')) || {
+        prices: { rod: 0, reel: 0, line: 0, bait: 0 },
+        currentWear: { rod: 100, reel: 100, line: 100, bait: 100 },
+        totalCosts: 0, totalAmort: 0, totalSales: 0, logs: []
+    };
+
+    function saveFish() { localStorage.setItem('g5_precision_v5', JSON.stringify(state)); renderFish(); }
+
+    function updatePrice(key, val) { state.prices[key] = Number(val) || 0; localStorage.setItem('g5_precision_v5', JSON.stringify(state)); }
+
+    function fixWear(key) {
+        const input = document.getElementById(`wear_in_${key}`);
+        const wearVal = Number(input.value) || 0;
+        if(wearVal <= 0) return alert("Введите износ больше 0");
+        if(state.prices[key] <= 0) return alert("Укажите цену снасти в настройках");
+        const moneyLost = (state.prices[key] * wearVal) / 100;
+        state.totalAmort += moneyLost;
+        state.currentWear[key] = Math.max(0, state.currentWear[key] - wearVal);
+        state.logs.unshift({ id: Date.now(), date: new Date().toLocaleString().slice(0,16), type: 'WEAR', name: GEAR_NAMES[key], amount: moneyLost, percent: wearVal });
+        input.value = ''; saveFish();
+    }
+
+    function buyNew(key) {
+        const cost = state.prices[key];
+        if(cost <= 0) return alert("Укажите цену снасти!");
+        state.totalCosts += cost;
+        state.currentWear[key] = 100;
+        state.logs.unshift({ id: Date.now(), date: new Date().toLocaleString().slice(0,16), type: 'BUY', name: GEAR_NAMES[key], amount: cost });
+        saveFish();
+    }
+
+    function addSale() {
+        const sell = Number(document.getElementById('fSell').value) || 0;
+        if(sell <= 0) return alert("Введите сумму выручки");
+        state.totalSales += sell;
+        state.logs.unshift({ id: Date.now(), date: new Date().toLocaleString().slice(0,16), type: 'SALE', amount: sell });
+        document.getElementById('fSell').value = ''; saveFish();
+    }
+
+    function resetAll() { if(confirm('Сбросить всё?')) { localStorage.removeItem('g5_precision_v5'); location.reload(); } }
+
+    function renderFish() {
+        const tempValues = {};
+        GEAR_KEYS.forEach(k => {
+            const el = document.getElementById(`wear_in_${k}`);
+            if(el) tempValues[k] = el.value;
+        });
+
+        const ps = document.getElementById('priceSettings');
+        if(ps.innerHTML === "") {
+            GEAR_KEYS.forEach(k => {
+                ps.innerHTML += `<div style="margin-bottom:8px;"><label style="font-size:9px; font-weight:800; color:var(--text-dim); text-transform:uppercase;">${GEAR_NAMES[k]}</label>
+                <input type="number" value="${state.prices[k]}" oninput="updatePrice('${k}', this.value)" style="padding: 8px; border-radius: 8px; font-size: 11px;"></div>`;
+            });
+        }
+
+        const grid = document.getElementById('gearGrid');
+        grid.innerHTML = '';
+        GEAR_KEYS.forEach(k => {
+            const w = state.currentWear[k];
+            const color = w > 50 ? 'var(--success)' : (w > 20 ? 'var(--warning)' : 'var(--danger)');
+            grid.innerHTML += `
+                <div class="gear-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:10px; font-weight:800; color:var(--text-dim)">${GEAR_NAMES[k].toUpperCase()}</span>
+                        <span style="color:${color}; font-weight:800">${w.toFixed(1)}%</span>
+                    </div>
+                    <div class="wear-bar-bg"><div class="wear-bar-fill" style="width:${w}%; background:${color}"></div></div>
+                    <input type="number" step="0.01" id="wear_in_${k}" placeholder="Износ %">
+                    <button class="btn-action btn-fix" onclick="fixWear('${k}')">Зафиксировать</button>
+                    <button class="btn-action btn-buy" onclick="buyNew('${k}')">Купить (-$${state.prices[k]})</button>
+                </div>`;
+        });
+
+        GEAR_KEYS.forEach(k => {
+            if(tempValues[k]) document.getElementById(`wear_in_${k}`).value = tempValues[k];
+        });
+
+        // Статистика в сайдбаре
+        document.getElementById('fish_tSales').innerText = `$${state.totalSales.toLocaleString()}`;
+        document.getElementById('fish_tCosts').innerText = `$${state.totalCosts.toLocaleString()}`;
+        document.getElementById('fish_tAmort').innerText = `$${state.totalAmort.toLocaleString(undefined, {maximumFractionDigits: 0})}`;
+        const net = state.totalSales - state.totalCosts - state.totalAmort;
+        document.getElementById('fish_tNet').innerText = `$${net.toLocaleString(undefined, {maximumFractionDigits: 0})}`;
+    }
+
+    setInterval(() => {
+        if (document.activeElement.tagName !== 'INPUT') {
+            render(); 
+        }
+    }, 1000);
+    
+    render();
+    renderFish();
+</script>
+</body>
+</html>
